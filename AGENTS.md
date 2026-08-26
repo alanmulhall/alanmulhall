@@ -8,7 +8,7 @@ Monorepo with three apps:
 - `admin/` — Rails 8 admin panel + JSON API, deployed to Railway
 - `android/` — Jetpack Compose portfolio app (Kotlin), consumes the same Rails API
 
-Each sub-app has its own `AGENTS.md` with app-specific conventions. The root
+Each sub-app can have its own `AGENTS.md` with app-specific conventions. The root
 `AGENTS.md` (this file) covers shared cross-app rules; defer to the sub-app file
 for anything specific to that platform.
 
