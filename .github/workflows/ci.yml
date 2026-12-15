@@ -29,6 +29,15 @@ jobs:
 
       - run: npm run test:coverage
 
+      - name: Verify Vercel function uses the tested Node.js version
+        run: |
+          npm run vercel-build
+          node --input-type=commonjs <<'NODE'
+          const { runtime } = require("./.vercel/output/functions/index.func/.vc-config.json");
+          const major = process.versions.node.split(".")[0];
+          require("node:assert/strict").equal(runtime, `nodejs${major}.x`);
+          NODE
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

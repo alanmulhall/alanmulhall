@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
+const nodeMajor = 24;
 
 // 1. Run react-router build
 console.log("[build] Running react-router build...");
@@ -33,7 +34,7 @@ execSync(
     "scripts/vercel-handler.js",
     "--bundle",
     "--platform=node",
-    "--target=node20",
+    `--target=node${nodeMajor}`,
     "--format=cjs",
     `--outfile=${join(funcDir, "index.js")}`,
     "--log-level=info",
@@ -46,7 +47,7 @@ writeFileSync(
   join(funcDir, ".vc-config.json"),
   JSON.stringify(
     {
-      runtime: "nodejs20.x",
+      runtime: `nodejs${nodeMajor}.x`,
       handler: "index.js",
       launcherType: "Nodejs",
       shouldAddHelpers: true,
