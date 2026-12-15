@@ -106,4 +106,9 @@ See `BACKLOG.md` for what's needed before it ships.
   Co-Authored-By: Claude <noreply@anthropic.com>
   ```
 
-  Both agents read this file; each follows the line that applies to it.
+- **When committing via Codex**, append this footer
+  ```
+  Co-Authored-By: OpenAI Codex <codex@openai.com>
+  ```
+
+Each agent follows its own attribution rule.
