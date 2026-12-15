@@ -10,6 +10,8 @@ change, not just what happened.
 
 ### Changed
 
+- Keep phone gallery controls at the bottom of the safe area so they stay reachable while browsing.
+
 - Increased artwork titles to 14sp with 4dp below to separate them from the details.
 
 ### Added

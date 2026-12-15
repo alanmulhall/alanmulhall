@@ -51,6 +51,9 @@ describe("WorkSlider", () => {
     it("places both arrows beside the mobile counter", () => {
       render(<WorkSlider images={images} />);
       const counter = screen.getByLabelText("Image 1 of 3");
+      const nav = screen.getByRole("navigation", { name: "Gallery" });
+      expect(nav).toHaveClass("sticky", "bottom-0", "md:contents");
+      expect(nav).toContainElement(counter);
       expect(counter.previousElementSibling).toBe(screen.getByLabelText("Previous"));
       expect(counter.nextElementSibling).toBe(screen.getByLabelText("Next"));
       fireEvent.click(screen.getByLabelText("Previous"));

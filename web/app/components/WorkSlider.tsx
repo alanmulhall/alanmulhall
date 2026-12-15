@@ -240,7 +240,10 @@ export default function WorkSlider({ images }: Props) {
           </div>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-3 md:contents">
+      <nav
+        aria-label="Gallery"
+        className="sticky bottom-0 flex min-h-12 w-full shrink-0 items-center justify-center gap-3 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:static md:contents"
+      >
         {total > 1 && (
           <button
             onClick={prev}
@@ -260,7 +263,7 @@ export default function WorkSlider({ images }: Props) {
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
-        )}{" "}
+        )}
         <div
           className="md:hidden font-mono text-gray-500"
           style={{ fontSize: "12px" }}
@@ -289,7 +292,7 @@ export default function WorkSlider({ images }: Props) {
             </svg>
           </button>
         )}
-      </div>
+      </nav>
 
       {lightbox && <Lightbox image={lightbox} onClose={() => setLightbox(null)} />}
 

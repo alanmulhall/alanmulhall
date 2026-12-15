@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.unit.dp
@@ -159,6 +160,10 @@ class GalleryScreenTest {
     @Test
     fun phoneArrowsNavigateAndWrap() {
         setContent(state = GalleryUiState.Success(listOf(work(1), work(2), work(3))))
+        val bar = composeTestRule.onNodeWithTag("gallery_navigation").getUnclippedBoundsInRoot()
+        val screen = composeTestRule.onRoot().getUnclippedBoundsInRoot()
+        assertTrue(bar.bottom == screen.bottom)
+        assertTrue(bar.left == screen.left && bar.right == screen.right)
         composeTestRule.onNodeWithContentDescription("Previous").assertIsDisplayed().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("3 / 3").assertIsDisplayed()
@@ -178,6 +183,7 @@ class GalleryScreenTest {
 
         composeTestRule.onNodeWithContentDescription("Previous").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Next").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("gallery_navigation").assertDoesNotExist()
         // Position counter must not be rendered on tablet.
         composeTestRule.onNodeWithText("1 / 2").assertIsNotDisplayed()
     }

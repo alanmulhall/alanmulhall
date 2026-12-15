@@ -11,9 +11,27 @@ test.describe("Homepage", () => {
     await expect(page.locator("img").first()).toBeVisible();
   });
 
+  test("mobile gallery controls stay at the viewport bottom", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Phone layout");
+    await page.goto("/");
+    const bar = page.getByRole("navigation", { name: "Gallery" });
+    await expect(bar).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeHidden();
+    for (const height of [720, 568]) {
+      await page.setViewportSize({ width: 360, height });
+      await expect
+        .poll(async () => bar.evaluate((el) => el.getBoundingClientRect().bottom))
+        .toBe(height);
+      await bar.getByRole("button", { name: "Next" }).tap();
+      await expect(bar.getByLabel(/Image 2 of/)).toBeVisible();
+      await bar.getByRole("button", { name: "Previous" }).tap();
+      await expect(bar.getByLabel(/Image 1 of/)).toBeVisible();
+    }
+  });
+
   test("next arrow advances to the second slide", async ({ page }) => {
     const vp = page.viewportSize();
-    test.skip(!!vp && vp.width < 768, "Arrows are desktop-only");
+    test.skip(!!vp && vp.width < 768, "Desktop arrow layout");
     await page.goto("/");
     await page.getByLabel("Next").click();
     await expect(page.getByLabel("Go to slide 2")).toHaveAttribute("aria-current", "true");
@@ -21,7 +39,7 @@ test.describe("Homepage", () => {
 
   test("prev arrow wraps from first to last slide", async ({ page }) => {
     const vp = page.viewportSize();
-    test.skip(!!vp && vp.width < 768, "Arrows are desktop-only");
+    test.skip(!!vp && vp.width < 768, "Desktop arrow layout");
     await page.goto("/");
     const count = await page.getByLabel(/Go to slide/).count();
     await page.getByLabel("Previous").click();
@@ -42,7 +60,8 @@ test.describe("Homepage", () => {
     await expect(link).toHaveAttribute("target", "_blank");
   });
 
-  test("footer shows copyright with current year", async ({ page }) => {
+  test("desktop footer shows copyright with current year", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Desktop layout");
     await page.goto("/");
     const year = new Date().getFullYear().toString();
     await expect(page.getByText(new RegExp(`Alan Mulhall.*©.*${year}`))).toBeVisible();

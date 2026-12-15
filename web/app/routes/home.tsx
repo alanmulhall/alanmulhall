@@ -108,7 +108,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <div
-      className="h-screen flex flex-col bg-white text-black overflow-hidden transition-opacity duration-[3000ms] ease-out"
+      className="h-dvh flex flex-col bg-white text-black overflow-hidden transition-opacity duration-[3000ms] ease-out"
       style={{ opacity: visible ? 1 : 0 }}
     >
       <header className="px-6 md:px-10 py-4 md:pt-8 md:pb-16 flex items-center justify-between flex-shrink-0">
@@ -146,7 +146,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       )}
       {/* WorkSlider assumes at least one image (clone slides, position counter) */}
       {images.length > 0 ? <WorkSlider images={images} /> : <div className="flex-1" />}
-      <footer className="px-6 md:px-10 py-6 mt-[62px] flex-shrink-0 flex items-center justify-between">
+      <footer
+        className={`px-6 md:px-10 py-6 mt-[62px] flex-shrink-0 items-center justify-between ${images.length ? "hidden md:flex" : "flex"}`}
+      >
         <span className="font-mono text-sm text-gray-400">
           Alan Mulhall | {__GIT_HASH__} | &copy; {new Date().getFullYear()}
         </span>

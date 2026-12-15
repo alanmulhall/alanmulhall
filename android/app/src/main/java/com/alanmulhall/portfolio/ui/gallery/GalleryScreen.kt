@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.sp
 
 import coil3.compose.AsyncImage
 import com.alanmulhall.portfolio.data.WorkImage
+import com.alanmulhall.portfolio.ui.theme.Border
 import com.alanmulhall.portfolio.ui.theme.Ink
 import com.alanmulhall.portfolio.ui.theme.Muted
 import com.alanmulhall.portfolio.ui.theme.Paper
@@ -89,7 +91,7 @@ fun GalleryScreen(
             }
         }
 
-        Footer()
+        if (state !is GalleryUiState.Success) Footer()
     }
 }
 
@@ -177,7 +179,10 @@ private fun Slider(
             }
         }
 
-        if (!isTablet) {
+        if (isTablet) {
+            Footer()
+        } else {
+            HorizontalDivider(color = Border)
             PhoneNavigation(pagerState.currentPage, images.size) { page ->
                 scope.launch { pagerState.animateScrollToPage(page) }
             }
@@ -227,7 +232,7 @@ private fun Slide(image: WorkImage, onImageClick: (WorkImage) -> Unit) {
 @Composable
 private fun PhoneNavigation(current: Int, total: Int, onPage: (Int) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("gallery_navigation"),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
