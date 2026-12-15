@@ -8,6 +8,10 @@ change, not just what happened.
 
 ## [Unreleased]
 
+### Changed
+
+- Increased artwork titles to 14sp with 4dp below to separate them from the details.
+
 ### Added
 
 - Added arrows beside the phone gallery counter to make more artwork easier to discover.

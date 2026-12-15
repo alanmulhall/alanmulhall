@@ -13,7 +13,7 @@ describe("WorkSlider", () => {
     render(<WorkSlider images={images} />);
     const title = screen.getAllByText("Painting A")[0];
     expect(title.tagName).toBe("STRONG");
-    expect(title).toHaveClass("font-bold", "text-[#1a1a1a]");
+    expect(title).toHaveClass("text-sm", "mb-1", "last:mb-0", "font-bold", "text-[#1a1a1a]");
     const caption = title.parentElement!;
     expect(caption).toHaveClass("flex", "flex-col", "mt-1", "text-left");
     expect(Array.from(caption.children, (line) => line.textContent)).toEqual([

@@ -107,7 +107,10 @@ class GalleryScreenTest {
             ),
         )
 
-        composeTestRule.onNodeWithText("West Cork\n2024\nOil on canvas\n30 x 40 cm").assertIsDisplayed()
+        val title = composeTestRule.onNodeWithText("West Cork").assertIsDisplayed()
+        val details = composeTestRule.onNodeWithText("2024\nOil on canvas\n30 x 40 cm").assertIsDisplayed()
+        val gap = details.getUnclippedBoundsInRoot().top - title.getUnclippedBoundsInRoot().bottom
+        assertTrue(gap in 3.dp..5.dp)
         val artwork = composeTestRule.onNodeWithContentDescription("West Cork").getUnclippedBoundsInRoot()
         val caption = composeTestRule.onAllNodesWithTag("slide_caption")[0].getUnclippedBoundsInRoot()
         assertTrue(caption.left == artwork.left)

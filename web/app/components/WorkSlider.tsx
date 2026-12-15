@@ -31,7 +31,11 @@ function Caption({ title, year, medium, dimensions }: WorkImage) {
 
   return (
     <div className="mt-1 flex w-full pl-[var(--caption-inset,0px)] shrink-0 flex-col self-center text-left font-mono text-xs text-[#8a8a80] wrap-anywhere">
-      {title && <strong className="font-bold text-[#1a1a1a]">{title}</strong>}
+      {title && (
+        <strong className="text-sm leading-[1.125rem] mb-1 last:mb-0 font-bold text-[#1a1a1a]">
+          {title}
+        </strong>
+      )}
       {year != null && <span>{year}</span>}
       {medium && <span>{medium}</span>}
       {dimensions && <span>{dimensions}</span>}

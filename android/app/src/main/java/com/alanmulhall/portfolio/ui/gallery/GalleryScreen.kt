@@ -36,14 +36,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 import coil3.compose.AsyncImage
 import com.alanmulhall.portfolio.data.WorkImage
@@ -222,18 +220,7 @@ private fun Slide(image: WorkImage, onImageClick: (WorkImage) -> Unit) {
                     .clickable { onImageClick(image) },
             )
         }
-        val caption = captionFor(image)
-        if (caption.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = caption,
-                style = MaterialTheme.typography.labelSmall,
-                color = Muted,
-                modifier = Modifier
-                    .width(artworkWidth.value)
-                    .testTag("slide_caption"),
-            )
-        }
+        ArtworkCaption(image, artworkWidth.value)
     }
 }
 
@@ -328,13 +315,30 @@ private fun Message(text: String, actionLabel: String, onAction: () -> Unit) {
     }
 }
 
-private fun captionFor(image: WorkImage) = buildAnnotatedString {
-    if (image.title.isNotBlank()) {
-        withStyle(SpanStyle(color = Ink, fontWeight = FontWeight.Bold)) { append(image.title) }
-    }
-    for (line in listOf(image.year?.toString(), image.medium, image.dimensions)) {
-        if (line.isNullOrBlank()) continue
-        if (length > 0) append("\n")
-        append(line)
+@Composable
+private fun ArtworkCaption(image: WorkImage, width: Dp) {
+    val details = listOfNotNull(image.year?.toString(), image.medium, image.dimensions)
+        .filter { it.isNotBlank() }
+        .joinToString("\n")
+    if (image.title.isBlank() && details.isEmpty()) return
+
+    Spacer(modifier = Modifier.height(4.dp))
+    Column(
+        modifier = Modifier.width(width).testTag("slide_caption"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (image.title.isNotBlank()) {
+            Text(
+                text = image.title,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink,
+            )
+        }
+        if (details.isNotEmpty()) {
+            Text(text = details, style = MaterialTheme.typography.labelSmall, color = Muted)
+        }
     }
 }
