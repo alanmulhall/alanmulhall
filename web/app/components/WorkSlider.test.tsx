@@ -48,6 +48,21 @@ describe("WorkSlider", () => {
   });
 
   describe("mobile position counter", () => {
+    it("places both arrows beside the mobile counter", () => {
+      render(<WorkSlider images={images} />);
+      const counter = screen.getByLabelText("Image 1 of 3");
+      expect(counter.previousElementSibling).toBe(screen.getByLabelText("Previous"));
+      expect(counter.nextElementSibling).toBe(screen.getByLabelText("Next"));
+      fireEvent.click(screen.getByLabelText("Previous"));
+      expect(screen.getByLabelText("Image 3 of 3")).toBeVisible();
+    });
+
+    it("hides arrows for a single artwork", () => {
+      render(<WorkSlider images={images.slice(0, 1)} />);
+      expect(screen.queryByLabelText("Next")).toBeNull();
+      expect(screen.queryByLabelText("Previous")).toBeNull();
+    });
+
     it("shows the current position out of the total", () => {
       render(<WorkSlider images={images} />);
       expect(screen.getByLabelText("Image 1 of 3")).toHaveTextContent("1 / 3");

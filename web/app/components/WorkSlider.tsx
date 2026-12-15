@@ -184,7 +184,7 @@ export default function WorkSlider({ images }: Props) {
   }, [transitionEnabled]);
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-start min-h-0 select-none overflow-hidden">
+    <div className="relative flex-1 flex flex-col items-center justify-start min-h-0 select-none overflow-hidden">
       {/* Track */}
       <div ref={containerRef} className="relative w-full flex-1 min-h-0">
         <div className="w-full h-full overflow-hidden touch-pan-y" {...touchHandlers}>
@@ -235,53 +235,56 @@ export default function WorkSlider({ images }: Props) {
             ))}
           </div>
         </div>
-
-        {/* Desktop arrows */}
-        <button
-          onClick={prev}
-          aria-label="Previous"
-          className="hidden md:flex absolute left-6 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center text-black hover:opacity-50 transition-opacity"
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <button
-          onClick={next}
-          aria-label="Next"
-          className="hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 w-10 h-10 items-center justify-center text-black hover:opacity-50 transition-opacity"
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
       </div>
-
-      {/* Mobile position counter — desktop relies on the arrows instead */}
-      <div
-        className="md:hidden font-mono text-gray-400 mt-3"
-        style={{ fontSize: "12px" }}
-        aria-label={`Image ${realIndex + 1} of ${total}`}
-      >
-        {String(realIndex + 1).padStart(String(total).length, "0")} / {total}
+      <div className="flex shrink-0 items-center gap-3 md:contents">
+        {total > 1 && (
+          <button
+            onClick={prev}
+            aria-label="Previous"
+            className="flex md:absolute left-6 md:top-1/2 md:-translate-y-1/2 size-12 md:size-10 items-center justify-center text-black hover:opacity-50 transition-opacity"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        )}{" "}
+        <div
+          className="md:hidden font-mono text-gray-500"
+          style={{ fontSize: "12px" }}
+          aria-live="polite"
+          aria-label={`Image ${realIndex + 1} of ${total}`}
+        >
+          {String(realIndex + 1).padStart(String(total).length, "0")} / {total}
+        </div>
+        {total > 1 && (
+          <button
+            onClick={next}
+            aria-label="Next"
+            className="flex md:absolute right-6 md:top-1/2 md:-translate-y-1/2 size-12 md:size-10 items-center justify-center text-black hover:opacity-50 transition-opacity"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {lightbox && <Lightbox image={lightbox} onClose={() => setLightbox(null)} />}

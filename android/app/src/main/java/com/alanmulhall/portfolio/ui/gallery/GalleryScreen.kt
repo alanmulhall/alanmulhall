@@ -180,13 +180,9 @@ private fun Slider(
         }
 
         if (!isTablet) {
-            PositionCounter(
-                position = pagerState.currentPage + 1,
-                total = images.size,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-            )
+            PhoneNavigation(pagerState.currentPage, images.size) { page ->
+                scope.launch { pagerState.animateScrollToPage(page) }
+            }
         }
     }
 }
@@ -236,6 +232,31 @@ private fun Slide(image: WorkImage, onImageClick: (WorkImage) -> Unit) {
                 modifier = Modifier
                     .width(artworkWidth.value)
                     .testTag("slide_caption"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhoneNavigation(current: Int, total: Int, onPage: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (total > 1) {
+            ArrowButton(
+                onClick = { onPage((current + total - 1) % total) },
+                contentDescription = "Previous",
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            )
+        }
+        PositionCounter(position = current + 1, total = total)
+        if (total > 1) {
+            ArrowButton(
+                onClick = { onPage((current + 1) % total) },
+                contentDescription = "Next",
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             )
         }
     }

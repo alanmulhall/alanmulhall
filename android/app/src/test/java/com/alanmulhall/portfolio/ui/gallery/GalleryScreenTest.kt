@@ -147,8 +147,21 @@ class GalleryScreenTest {
         setContent(state = GalleryUiState.Success(listOf(noMetaImage)))
 
         composeTestRule.onAllNodesWithTag("slide_caption").assertCountEquals(0)
+        composeTestRule.onNodeWithContentDescription("Previous").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription("Next").assertDoesNotExist()
         // Counter is still present (1 image total).
         composeTestRule.onNodeWithText("1 / 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun phoneArrowsNavigateAndWrap() {
+        setContent(state = GalleryUiState.Success(listOf(work(1), work(2), work(3))))
+        composeTestRule.onNodeWithContentDescription("Previous").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("3 / 3").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Next").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("1 / 3").assertIsDisplayed()
     }
 
     @Test

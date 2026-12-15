@@ -10,6 +10,8 @@ change, not just what happened.
 
 ### Added
 
+- Added arrows beside the phone gallery counter to make more artwork easier to discover.
+
 - Gallery captions stack year, medium and dimensions below a bold title to match the website.
 
 - Artwork models now read optional dimensions to stay in sync with the gallery API.
