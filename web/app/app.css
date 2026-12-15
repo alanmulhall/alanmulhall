@@ -10,3 +10,13 @@ html,
 body {
   @apply bg-white text-black;
 }
+
+@media (max-height: 540px) {
+  header, footer {
+    padding-block: 0.5rem;
+  }
+
+  footer {
+    margin-top: 0;
+  }
+}

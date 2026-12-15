@@ -2,7 +2,7 @@ package com.alanmulhall.portfolio.data
 
 /**
  * Normalized artwork as consumed by the UI. Mirrors the API payload shape with
- * nullable fields normalized at the fetch site (title/medium null -> empty
+ * nullable fields normalized at the fetch site (title/medium/dimensions null -> empty
  * string), the same convention `web/app/types.ts` documents for the web app.
  */
 data class WorkImage(
@@ -12,4 +12,5 @@ data class WorkImage(
     val year: Int?,
     val position: Int,
     val url: String,
+    val dimensions: String = "",
 )

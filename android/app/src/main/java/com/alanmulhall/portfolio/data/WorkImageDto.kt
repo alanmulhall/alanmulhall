@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * Wire shape of `GET /api/images` (see `admin/app/controllers/api/images_controller.rb`).
- * `title`, `medium` and `year` may be absent in the payload.
+ * `title`, `medium`, `dimensions` and `year` may be absent in the payload.
  */
 @Serializable
 data class WorkImageDto(
@@ -14,12 +14,14 @@ data class WorkImageDto(
     val year: Int? = null,
     val position: Int = 0,
     val url: String,
+    val dimensions: String? = null,
 )
 
 fun WorkImageDto.toWorkImage() = WorkImage(
     id = id,
     title = title.orEmpty(),
     medium = medium.orEmpty(),
+    dimensions = dimensions.orEmpty(),
     year = year,
     position = position,
     url = url,

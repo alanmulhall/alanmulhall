@@ -3,23 +3,26 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import WorkSlider from "./WorkSlider";
 
 const images = [
-  { url: "/img/a.jpg", title: "Painting A", year: 2022 },
+  { url: "/img/a.jpg", title: "Painting A", year: 2022, medium: "Oil", dimensions: "30 x 40 cm" },
   { url: "/img/b.jpg", title: "Painting B", year: null },
   { url: "/img/c.jpg", title: "Painting C", year: 2024 },
 ];
 
 describe("WorkSlider", () => {
-  it("renders the title and year of each slide", () => {
+  it("stacks artwork details under a bold title", () => {
     render(<WorkSlider images={images} />);
-    expect(screen.getAllByText("Painting A, 2022")).toHaveLength(2); // real + clone
-    expect(screen.getByText("Painting B")).toBeInTheDocument();
-    expect(screen.getAllByText("Painting C, 2024")).toHaveLength(2); // real + clone
-  });
-
-  it("omits the year and comma when year is null", () => {
-    render(<WorkSlider images={images} />);
-    expect(screen.getByText("Painting B")).toBeInTheDocument();
-    expect(screen.queryByText(/Painting B,/)).not.toBeInTheDocument();
+    const title = screen.getAllByText("Painting A")[0];
+    expect(title.tagName).toBe("STRONG");
+    expect(title).toHaveClass("font-bold", "text-[#1a1a1a]");
+    const caption = title.parentElement!;
+    expect(caption).toHaveClass("flex", "flex-col", "mt-1", "text-left");
+    expect(Array.from(caption.children, (line) => line.textContent)).toEqual([
+      "Painting A",
+      "2022",
+      "Oil",
+      "30 x 40 cm",
+    ]);
+    expect(screen.getByText("Painting B").parentElement?.children).toHaveLength(1);
   });
 
   it("renders an img element for each image plus two clones", () => {

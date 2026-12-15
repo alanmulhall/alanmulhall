@@ -121,7 +121,13 @@ describe("Home page", () => {
 });
 
 describe("home loader", () => {
-  const apiImage = { url: "https://cdn/img.jpg", title: "West Cork", year: 2024 };
+  const apiImage = {
+    medium: "Oil",
+    dimensions: "30 x 40 cm",
+    url: "https://cdn/img.jpg",
+    title: "West Cork",
+    year: 2024,
+  };
 
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -134,7 +140,7 @@ describe("home loader", () => {
     );
     const result = await loader();
     expect(result).toEqual({
-      images: [{ url: "https://cdn/img.jpg", title: "West Cork", year: 2024 }],
+      images: [apiImage],
     });
   });
 

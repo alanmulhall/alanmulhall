@@ -8,7 +8,15 @@ change, not just what happened.
 
 ## [Unreleased]
 
+### Added
+
+- Gallery captions stack year, medium and dimensions below a bold title to match the website.
+
+- Artwork models now read optional dimensions to stay in sync with the gallery API.
+
 ### Fixed
+
+- Captions follow the artwork’s left edge so narrow slides and wide slides have consistent spacing.
 
 - Lightbox overlay now renders above the gallery: `MainActivity` emits `GalleryScreen`
   first and `ViewerScreen` last inside a full-screen `Box`. Why: Compose draws later

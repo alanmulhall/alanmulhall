@@ -21,7 +21,23 @@ RSpec.describe "GET /api/images", type: :request do
   it "includes expected fields" do
     get "/api/images"
     item = JSON.parse(response.body).first
-    expect(item.keys).to include("id", "title", "medium", "year", "position", "url")
+    expect(item.keys).to include("id", "title", "medium", "dimensions", "year", "position", "url")
+  end
+
+  it "returns saved dimensions alongside the other caption details" do
+    image = create(:image, dimensions: "30 x 40 cm")
+    get "/api/images"
+
+    item = response.parsed_body.find { |entry| entry["id"] == image.id }
+    expect(item).to include(
+      "title" => image.title, "year" => image.year,
+      "medium" => image.medium, "dimensions" => "30 x 40 cm"
+    )
+  end
+
+  it "returns null when dimensions are missing" do
+    get "/api/images"
+    expect(response.parsed_body.first).to include("dimensions" => nil)
   end
 
   it "returns images ordered by position" do

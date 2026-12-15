@@ -8,6 +8,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -101,11 +103,15 @@ class GalleryScreenTest {
     fun rendersFirstSlideCaptionAndCounter() {
         setContent(
             state = GalleryUiState.Success(
-                listOf(work(1, title = "West Cork", year = 2024), work(2, title = "Harbour")),
+                listOf(work(1, title = "West Cork", year = 2024).copy(dimensions = "30 x 40 cm"), work(2, title = "Harbour")),
             ),
         )
 
-        composeTestRule.onNodeWithText("West Cork, 2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("West Cork\n2024\nOil on canvas\n30 x 40 cm").assertIsDisplayed()
+        val artwork = composeTestRule.onNodeWithContentDescription("West Cork").getUnclippedBoundsInRoot()
+        val caption = composeTestRule.onAllNodesWithTag("slide_caption")[0].getUnclippedBoundsInRoot()
+        assertTrue(caption.left == artwork.left)
+        assertTrue(caption.top - artwork.bottom in 3.dp..5.dp)
         composeTestRule.onNodeWithText("1 / 2").assertIsDisplayed()
     }
 
@@ -136,11 +142,10 @@ class GalleryScreenTest {
     }
 
     @Test
-    fun noCaptionWhenTitleIsBlankAndYearIsNull() {
-        val noMetaImage = work(1, title = "", year = null)
+    fun noCaptionWhenAllDetailsAreMissing() {
+        val noMetaImage = work(1, title = "", year = null).copy(medium = "")
         setContent(state = GalleryUiState.Success(listOf(noMetaImage)))
 
-        // The caption composable must not be present when title is blank and year is null.
         composeTestRule.onAllNodesWithTag("slide_caption").assertCountEquals(0)
         // Counter is still present (1 image total).
         composeTestRule.onNodeWithText("1 / 1").assertIsDisplayed()

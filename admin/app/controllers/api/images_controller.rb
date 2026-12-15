@@ -5,6 +5,7 @@ class Api::ImagesController < ApplicationController
         id: img.id,
         title: img.title,
         medium: img.medium,
+        dimensions: img.dimensions,
         year: img.year,
         position: img.position,
         url: img.display_url

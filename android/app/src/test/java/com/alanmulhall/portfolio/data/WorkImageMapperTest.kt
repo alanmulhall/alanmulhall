@@ -15,6 +15,7 @@ class WorkImageMapperTest {
         assertEquals(7, image.id)
         assertEquals("", image.title)
         assertEquals("", image.medium)
+        assertEquals("", image.dimensions)
         assertNull(image.year)
         assertEquals(3, image.position)
         assertEquals("https://c.example/7.jpg", image.url)
@@ -22,12 +23,13 @@ class WorkImageMapperTest {
 
     @Test
     fun `provided values are kept`() {
-        val dto = WorkImageDto(id = 1, title = "West Cork", medium = "Oil on canvas", year = 2024, position = 1, url = "https://c.example/1.jpg")
+        val dto = WorkImageDto(id = 1, title = "West Cork", medium = "Oil on canvas", dimensions = "30 x 40 cm", year = 2024, position = 1, url = "https://c.example/1.jpg")
 
         val image = dto.toWorkImage()
 
         assertEquals("West Cork", image.title)
         assertEquals("Oil on canvas", image.medium)
+        assertEquals("30 x 40 cm", image.dimensions)
         assertEquals(2024, image.year)
     }
 

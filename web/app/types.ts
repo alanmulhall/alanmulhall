@@ -5,4 +5,6 @@ export interface WorkImage {
   url: string;
   title: string;
   year: number | null;
+  medium?: string;
+  dimensions?: string;
 }

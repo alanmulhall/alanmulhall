@@ -2,6 +2,43 @@ import { useState, useRef, useEffect } from "react";
 import type { WorkImage } from "../types";
 import Lightbox from "./Lightbox";
 
+// object-contain can leave horizontal space inside the image element.
+function alignCaption(image: HTMLImageElement | null) {
+  if (!image || typeof ResizeObserver === "undefined") return;
+
+  const update = () => {
+    if (!image.naturalHeight) return;
+    const { width, height } = image.getBoundingClientRect();
+    const visibleWidth = Math.min(width, height * (image.naturalWidth / image.naturalHeight));
+    image.parentElement?.style.setProperty("--caption-inset", `${(width - visibleWidth) / 2}px`);
+  };
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  });
+  observer.observe(image);
+  image.addEventListener("load", update);
+  return () => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    image.removeEventListener("load", update);
+  };
+}
+
+function Caption({ title, year, medium, dimensions }: WorkImage) {
+  if (!title && !year && !medium && !dimensions) return null;
+
+  return (
+    <div className="mt-1 flex w-full pl-[var(--caption-inset,0px)] shrink-0 flex-col self-center text-left font-mono text-xs text-[#8a8a80] wrap-anywhere">
+      {title && <strong className="font-bold text-[#1a1a1a]">{title}</strong>}
+      {year != null && <span>{year}</span>}
+      {medium && <span>{medium}</span>}
+      {dimensions && <span>{dimensions}</span>}
+    </div>
+  );
+}
+
 interface Props {
   images: WorkImage[];
 }
@@ -168,16 +205,17 @@ export default function WorkSlider({ images }: Props) {
                 className="w-full h-full flex-shrink-0 flex items-center justify-center px-6 md:px-0"
               >
                 <div
-                  className="h-full flex flex-col justify-center"
+                  className="h-full max-w-full flex flex-col justify-center"
                   style={{ width: "fit-content" }}
                 >
                   <img
+                    ref={alignCaption}
                     src={slide.url}
                     alt={slide.title}
-                    className="object-contain cursor-zoom-in"
+                    className="min-h-0 object-contain object-bottom cursor-zoom-in"
                     style={{
                       height: "auto",
-                      maxHeight: slide.title ? "calc(100% - 2rem)" : "100%",
+                      maxHeight: "100%",
                       width: "auto",
                     }}
                     draggable={false}
@@ -191,12 +229,7 @@ export default function WorkSlider({ images }: Props) {
                       }
                     }}
                   />
-                  {slide.title && (
-                    <span className="font-mono text-gray-400 mt-2" style={{ fontSize: "12px" }}>
-                      {slide.title}
-                      {slide.year ? `, ${slide.year}` : ""}
-                    </span>
-                  )}
+                  <Caption {...slide} />
                 </div>
               </div>
             ))}

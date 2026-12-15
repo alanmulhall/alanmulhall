@@ -74,11 +74,21 @@ export async function loader() {
     const data = await res.json();
     const images: WorkImage[] = data
       .filter((img: { url: string | null }) => Boolean(img.url))
-      .map((img: { url: string; title: string | null; year: number | null }) => ({
-        url: img.url,
-        title: img.title ?? "",
-        year: img.year ?? null,
-      }));
+      .map(
+        (img: {
+          url: string;
+          title: string | null;
+          year: number | null;
+          medium?: string | null;
+          dimensions?: string | null;
+        }) => ({
+          url: img.url,
+          title: img.title ?? "",
+          year: img.year ?? null,
+          medium: img.medium?.trim(),
+          dimensions: img.dimensions?.trim(),
+        })
+      );
     return { images };
   } catch (error) {
     console.error(`Failed to load images from ${apiUrl}:`, error);

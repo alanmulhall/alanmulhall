@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -25,14 +27,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 import coil3.compose.AsyncImage
@@ -190,27 +200,42 @@ private fun Slide(image: WorkImage, onImageClick: (WorkImage) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        val density = LocalDensity.current
+        val artworkWidth = remember(image.url, density) { mutableStateOf(Dp.Unspecified) }
         Box(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
+            val ratio = remember(image.url) { mutableStateOf<Float?>(null) }
             AsyncImage(
                 model = image.url,
+                onSuccess = { state ->
+                    val artwork = state.result.image
+                    if (artwork.width > 0 && artwork.height > 0) {
+                        ratio.value = artwork.width.toFloat() / artwork.height
+                    }
+                },
                 contentDescription = image.title.ifBlank { null },
-                modifier = Modifier
-                    .fillMaxSize()
+                alignment = Alignment.BottomCenter,
+                modifier = (ratio.value?.let { Modifier.aspectRatio(it) } ?: Modifier.fillMaxSize())
+                    .onSizeChanged { size ->
+                        artworkWidth.value = with(density) { size.width.toDp() }
+                    }
                     .clickable { onImageClick(image) },
             )
         }
-        if (image.title.isNotBlank() || image.year != null) {
-            Spacer(modifier = Modifier.height(8.dp))
+        val caption = captionFor(image)
+        if (caption.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = captionFor(image),
+                text = caption,
                 style = MaterialTheme.typography.labelSmall,
                 color = Muted,
-                modifier = Modifier.testTag("slide_caption"),
+                modifier = Modifier
+                    .width(artworkWidth.value)
+                    .testTag("slide_caption"),
             )
         }
     }
@@ -282,10 +307,13 @@ private fun Message(text: String, actionLabel: String, onAction: () -> Unit) {
     }
 }
 
-private fun captionFor(image: WorkImage): String = buildString {
-    append(image.title)
-    if (image.year != null) {
-        if (isNotEmpty()) append(", ")
-        append(image.year)
+private fun captionFor(image: WorkImage) = buildAnnotatedString {
+    if (image.title.isNotBlank()) {
+        withStyle(SpanStyle(color = Ink, fontWeight = FontWeight.Bold)) { append(image.title) }
+    }
+    for (line in listOf(image.year?.toString(), image.medium, image.dimensions)) {
+        if (line.isNullOrBlank()) continue
+        if (length > 0) append("\n")
+        append(line)
     }
 }
